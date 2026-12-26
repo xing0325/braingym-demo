@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>braingym</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='5' y='3' width='22' height='26' rx='2' fill='%231c1d1c'/><path d='M9 17h4l2-6 3 11 2-5h3' stroke='%23e8604a' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+<style>.staged header{top:auto}</style>
+<script src="demo.js"></script>
+</head>
+<body>
+<p style="margin:0;padding:.55em 1em;font-size:14px;line-height:1.6;text-align:center;background:#f3e3dc;color:#5a2a20">演示版 V0.1：这里的阅读和心跳都由假人生成，用来展示产品怎么工作，不是真人实验结果。</p>
+<header>
+  <h1>braingym</h1>
+  <div class="pick" hidden>
+    <span id="title" aria-hidden="true"></span><span id="began" aria-hidden="true"></span>
+    <select id="pick" aria-label="看哪一次阅读"></select>
+  </div>
+  <span class="jia" data-fake="any" title="这是假人的数据" hidden>假</span>
+  <ul id="pipes" aria-label="数据来源"></ul>
+</header>
+
+<section id="stage" aria-label="此刻" hidden>
+  <div id="scenes" aria-hidden="true"></div>
+  <div id="meta" aria-hidden="true">
+    <p id="note" class="hand"></p>
+    <p id="beat"><span id="bpm"></span></p>
+    <time id="time"></time>
+    <p id="aside"></p>
+  </div>
+  <div id="foot">
+    <p class="key"><span class="jia" data-fake="any" title="这是假人的数据" hidden>假</span><span id="key"></span></p>
+    <svg id="axis" tabindex="0" role="slider" aria-label="这次阅读的时间。左右键换一句，上下翻页键换一页，空格接着读或停下" aria-valuemin="0"></svg>
+    <div class="row">
+      <div class="switch" role="group" aria-label="怎么看">
+        <button type="button" data-to="drop" aria-pressed="true" title="此刻：正读着的这一句">滴</button>
+        <button type="button" data-to="river" aria-pressed="false" title="全程：整次阅读">河</button>
+      </div>
+      <button id="play" type="button">接着读</button>
+      <button id="tonow" type="button" hidden>回到现在</button>
+      <button id="sound" type="button" aria-pressed="false">听心跳</button>
+      <button id="replay" type="button">重看开场</button>
+      <a class="down" href="#main" aria-label="往下看：书页、时间轴和全文"><span>往下还有书页、时间轴和全文</span></a>
+    </div>
+  </div>
+  <button id="skip" type="button" hidden>跳过</button>
+</section>
+<p id="folded" role="status" hidden>上面本来有一幕动画，这台机器现在画不出来。别的都照常。</p>
+<ul id="wrong" role="status" hidden></ul>
+
+<section id="empty" hidden>
+  <h2>我还没有读过</h2>
+  <p>在 KOReader 里一页一页地翻一本 EPUB 这类的书，这里就会出现。PDF 和滚动模式现在还记不了。</p>
+  <dl>
+    <div><dt>先看假人跑一遍</dt>
+    <dd>双击项目文件夹里的“假人演示.command”。它开在另一个页面上，不会混进这里。</dd></div>
+    <div><dt>接真的 Kindle</dt>
+    <dd>在 Kindle 上退出 KOReader，用线连上 Mac。在终端里进到项目文件夹，跑一次 <code>node braingym.mjs install</code>，推出 Kindle，再打开 KOReader。</dd></div>
+    <div><dt>接手环</dt>
+    <dd>点上面 Fitbit Air 的“连接”。</dd></div>
+  </dl>
+</section>
+
+<main id="main" hidden>
+  <section class="summary">
+    <div class="verdict">
+      <p id="say"></p>
+      <span class="jia big" data-fake="any" title="这是假人的数据" hidden>假</span>
+      <p id="more"></p>
+    </div>
+    <dl id="facts"></dl>
+  </section>
+
+  <div class="desk">
+    <section class="book" aria-label="读到的那一页">
+      <div class="where"><span class="jia" data-fake="any" title="这是假人的数据" hidden>假</span><span id="where"></span><span id="doing"></span><span id="when"></span></div>
+      <div class="leaves"><div class="paper" id="paper"><div class="page" id="page"></div></div></div>
+      <ol id="notes" aria-label="这一页的批注和查词"></ol>
+    </section>
+    <section class="time" aria-label="时间轴">
+      <p id="said" aria-hidden="true"></p>
+      <div class="plot"><svg id="chart" tabindex="0" role="slider" aria-label="时间轴。左右键换一句，上下翻页键换一页，Esc 松开" aria-valuemin="0"></svg></div>
+      <div class="under"><p class="hint">在图上移动，书会翻到那一刻大概读到的那句。是按翻页时间推算的，常会差一两句。点一下就停在那儿。<span class="keys">键盘用左右键。</span></p><button id="free" type="button" hidden></button></div>
+    </section>
+  </div>
+
+  <section class="through">
+    <h2>从头看一遍<span class="jia" data-fake="any" title="这是假人的数据" hidden>假</span></h2>
+    <p class="hint legend"><span><i class="marked">墨线</i>我划的</span><span><i class="looked">虚线</i>我查的词</span><span>点一句，上面都会翻到那一刻</span><span>一句话太短，心跳说不准，所以这里不标。每一页的在“看数字”里</span></p>
+    <div id="text"></div>
+  </section>
+
+  <details class="table">
+    <summary>看数字<span class="jia" data-fake="any" title="这是假人的数据" hidden>假</span></summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="每一页的数字"><table>
+      <thead><tr><th scope="col">页</th><th scope="col">开始</th><th scope="col">秒</th><th scope="col">字</th><th scope="col">每分钟</th><th scope="col">节奏稳</th><th scope="col">心率起伏</th><th scope="col">备注</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </details>
+</main>
+<p id="off" role="status" hidden>主服务停了，这里还是刚才的样子。它一回来会自己接上。</p>
+<script type="module" src="app.js"></script>
+</body>
+</html>
